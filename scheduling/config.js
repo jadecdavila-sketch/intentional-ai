@@ -2,7 +2,7 @@
 // Times are Eastern. Keep each id unique; changing an id drops the picks saved for it.
 window.PICKER = {
   // Paste the Apps Script web app URL here (ends in /exec).
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbyjLoSWefdd3o_fQ3yoYVDX-Z4rR-9oeV4eefAH9apq3K6HKgzp6S3m5XBjanq6tE5M/exec",
   options: [
     { id: "d08-0930", date: "2026-12-08", start: "09:30", end: "11:00" },
     { id: "d08-1930", date: "2026-12-08", start: "19:30", end: "21:00" },
