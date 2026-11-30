@@ -244,7 +244,7 @@ input[type="text"] { font: inherit; font-size: 1rem; color: var(--ink); backgrou
       });
       state.others = others;
       render();
-      if (!dirty && !saving && !statusEl.classList.contains("warn")) setStatus(state.myLabel ? "Tap the times that work. Picks save automatically." : "Add your name, then tap the times that work.");
+      if (!dirty && !saving && !statusEl.classList.contains("warn")) setStatus("");
     } catch (e) {
       setStatus("Couldn't load everyone's picks. Check your connection and reload.", true);
     }
