@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discovery Session Times</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a deep teal hero band, then a single column of tappable time cards grouped by week, leaders summarized up top. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #173638;
+  --muted: #587479;
+  --line: rgba(23, 54, 56, 0.1);
+  --teal: #1f4448;
+  --teal-2: #2c5a57;
+  --on-teal: #ffffff;
+  --coral: #cf6a47;
+  --salmon: #eea78c;
+  --sky: #8fc3d6;
+  --mist: #e3edf2;
+  --t-morning: rgba(217, 238, 240, 0.9);
+  --t-midday: rgba(248, 220, 207, 0.9);
+  --t-evening: rgba(210, 230, 242, 0.9);
+  --t-weekend: rgba(210, 230, 224, 0.9);
+  --check: #1f4448;
+  --display: "Sora", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #102426; --surface: #163235; --ink: #e4eff0; --muted: #9db8bc; --line: rgba(228, 239, 240, 0.12);
+    --teal: #1a3c40; --teal-2: #24504e; --on-teal: #ffffff; --coral: #ef8a66; --salmon: #eea78c; --sky: #8fc3d6; --mist: #1d3d41;
+    --t-morning: rgba(143, 195, 214, 0.16); --t-midday: rgba(238, 167, 140, 0.16); --t-evening: rgba(95, 143, 166, 0.22); --t-weekend: rgba(140, 190, 170, 0.16);
+    --check: #8fc3d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #102426; --surface: #163235; --ink: #e4eff0; --muted: #9db8bc; --line: rgba(228, 239, 240, 0.12);
+  --teal: #1a3c40; --teal-2: #24504e; --on-teal: #ffffff; --coral: #ef8a66; --salmon: #eea78c; --sky: #8fc3d6; --mist: #1d3d41;
+  --t-morning: rgba(143, 195, 214, 0.16); --t-midday: rgba(238, 167, 140, 0.16); --t-evening: rgba(95, 143, 166, 0.22); --t-weekend: rgba(140, 190, 170, 0.16);
+  --check: #8fc3d6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2.6rem);
+  padding-bottom: 2.4rem;
+  color: var(--on-teal);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(238, 167, 140, 0.55), transparent 38%),
+    radial-gradient(circle at 10% 90%, rgba(143, 195, 214, 0.45), transparent 45%),
+    linear-gradient(160deg, var(--teal-2), var(--teal));
+}
+.inner { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { font-family: var(--display); font-weight: 400; font-size: 0.95rem; opacity: 0.9; margin: 0 0 1.4rem; }
+.brand span { color: var(--salmon); }
+h1 { font-family: var(--display); font-weight: 300; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.hero p { margin: 0.8rem 0 0; opacity: 0.85; max-width: 52ch; }
+main.inner { display: flex; flex-direction: column; gap: 22px; padding-block: 24px 64px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+input[type="text"] { font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; width: 100%; }
+.status { font-size: 0.85rem; color: var(--muted); }
+.status.warn { color: var(--coral); }
+.leaders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.leaders li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.leaders .when { font-weight: 600; }
+.leaders .count { color: var(--muted); font-size: 0.88rem; }
+.week { display: flex; flex-direction: column; gap: 10px; }
+.week h3 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; margin: 6px 4px 0; }
+.opt {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  width: 100%; text-align: left; font: inherit; color: var(--ink);
+  border: 2px solid transparent; border-radius: var(--r); padding: 14px 16px; cursor: pointer;
+  background: var(--t-morning); transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.opt[data-part="midday"] { background: var(--t-midday); }
+.opt[data-part="evening"] { background: var(--t-evening); }
+.opt[data-part="weekend"] { background: var(--t-weekend); }
+.opt:hover { transform: translateY(-1px); }
+.opt:active { transform: translateY(0); }
+.opt[aria-pressed="true"] { border-color: var(--check); }
+.opt:focus-visible, input:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.opt:disabled { cursor: default; transform: none; }
+.box { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--check); display: grid; place-items: center; flex: none; }
+.opt[aria-pressed="true"] .box { background: var(--check); }
+.box svg { width: 14px; height: 14px; opacity: 0; }
+.opt[aria-pressed="true"] .box svg { opacity: 1; }
+.box svg path { stroke: var(--surface); }
+.txt { min-width: 0; display: flex; flex-direction: column; }
+.day { font-family: var(--display); font-weight: 600; font-size: 1.02rem; }
+.time { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.who { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.faces { display: flex; }
+.faces img { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface); margin-left: -6px; }
+.tag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.n { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); margin: 0; }
+.hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.foot { font-size: 0.82rem; color: var(--muted); margin: 0; }
+@media (prefers-reduced-motion: reduce) { .opt { transition: none; } .opt:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <p class="brand">intentional<span>·</span>ai</p>
+    <h1>Pick every time that works for our discovery session</h1>
+    <p>Tap all the times you could make. We'll go with whichever works for the most of us.</p>
+  </div>
+</header>
+
+<main class="inner">
+  <section class="card" aria-labelledby="you-h">
+    <h2 id="you-h">You</h2>
+    <label class="field" for="myname">Your name, so the group knows who picked what
+      <input type="text" id="myname" maxlength="40" autocomplete="name" placeholder="First name">
+    </label>
+    <span class="status" id="status" role="status">Loading…</span>
+  </section>
+
+  <section class="card" aria-labelledby="lead-h">
+    <h2 id="lead-h">Working best so far</h2>
+    <ul class="leaders" id="leaders"><li class="empty">No picks yet. Be the first.</li></ul>
+  </section>
+
+  <section id="options" aria-label="Time options">
+    
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const CFG = window.PICKER || { endpoint: "", options: [] };
+  const $ = id => document.getElementById(id);
+  const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let myId = store.get("picker-id");
+  if (!myId) { myId = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set("picker-id", myId); }
+
+  const state = { options: CFG.options || [], mine: new Set(), myLabel: store.get("picker-name") || "", others: new Map() };
+  const statusEl = $("status");
+  const setStatus = (t, warn) => { statusEl.textContent = t; statusEl.classList.toggle("warn", !!warn); };
+
+  const parse = (d, t) => { const [y, m, dd] = d.split("-").map(Number); const [h, mi] = t.split(":").map(Number); return new Date(y, m - 1, dd, h, mi); };
+  const t12 = t => { const [h, m] = t.split(":").map(Number); return ((h + 11) % 12 + 1) + (m ? ":" + String(m).padStart(2, "0") : "") + " " + (h < 12 ? "AM" : "PM"); };
+  const range = o => { const a = t12(o.start), b = t12(o.end); return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + " to " + b; };
+  const dayLabel = o => { const d = parse(o.date, "00:00"); return DOW[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate(); };
+  const part = o => { const d = parse(o.date, o.start); if (d.getDay() === 0 || d.getDay() === 6) return "weekend"; const h = d.getHours(); return h < 11 ? "morning" : h < 17 ? "midday" : "evening"; };
+  const partName = { morning: "Morning", midday: "Midday", evening: "Evening", weekend: "Weekend" };
+  const weekOf = o => { const d = parse(o.date, "00:00"); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return mon; };
+
+  function everyone() {
+    const m = new Map(state.others);
+    if (state.mine.size || state.myLabel) m.set(myId, { picks: state.mine, label: state.myLabel });
+    return m;
+  }
+  const nameOf = (id, rec) => (rec && rec.label) || (id === myId ? "You" : "Someone");
+
+  function render() {
+    const all = everyone();
+    const box = $("options");
+    box.textContent = "";
+    const sorted = state.options.slice().sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    let curWeek = null, wk = null;
+    sorted.forEach(o => {
+      const w = weekOf(o).toDateString();
+      if (w !== curWeek) {
+        curWeek = w; wk = document.createElement("div"); wk.className = "week";
+        const h = document.createElement("h3"); const m = weekOf(o);
+        h.textContent = "Week of " + MON[m.getMonth()] + " " + m.getDate(); wk.appendChild(h); box.appendChild(wk);
+      }
+      const pickers = []; all.forEach((rec, id) => { if (rec.picks.has(o.id)) pickers.push(id); });
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.dataset.part = part(o); b.dataset.id = o.id;
+      b.setAttribute("aria-pressed", state.mine.has(o.id) ? "true" : "false");
+      const bx = document.createElement("span"); bx.className = "box"; bx.innerHTML = CHECK;
+      const tx = document.createElement("span"); tx.className = "txt";
+      const d1 = document.createElement("span"); d1.className = "day"; d1.textContent = dayLabel(o);
+      const d2 = document.createElement("span"); d2.className = "time"; d2.textContent = range(o);
+      tx.append(d1, d2);
+      const who = document.createElement("span"); who.className = "who";
+      const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = partName[part(o)];
+      who.appendChild(tag);
+      if (pickers.length) {
+        const n = document.createElement("span"); n.className = "n";
+        n.textContent = pickers.map(id => nameOf(id, all.get(id))).join(", ");
+        who.appendChild(n);
+      }
+      b.append(bx, tx, who);
+      b.setAttribute("aria-label", dayLabel(o) + ", " + range(o) + ". " + pickers.length + " can make it.");
+      wk.appendChild(b);
+    });
+    renderLeaders(all, sorted);
+  }
+
+  function renderLeaders(all, sorted) {
+    const ul = $("leaders"); ul.textContent = "";
+    const n = all.size;
+    const scored = sorted.map(o => { const names = []; all.forEach((rec, id) => { if (rec.picks.has(o.id)) names.push(nameOf(id, rec)); }); return { o, names }; })
+      .filter(x => x.names.length).sort((a, b) => b.names.length - a.names.length);
+    if (!scored.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "No picks yet. Be the first."; ul.appendChild(li); return; }
+    const top = scored[0].names.length;
+    scored.filter(x => x.names.length === top).slice(0, 4).forEach(x => {
+      const li = document.createElement("li");
+      const w = document.createElement("span"); w.className = "when"; w.textContent = dayLabel(x.o) + ", " + range(x.o);
+      const c = document.createElement("span"); c.className = "count";
+      c.textContent = (x.names.length === n && n > 1 ? "Everyone so far: " : x.names.length + " of " + n + ": ") + x.names.join(", ");
+      li.append(w, c); ul.appendChild(li);
+    });
+  }
+
+  // ---------- talking to the Google Sheet ----------
+  async function load() {
+    if (!CFG.endpoint) { setStatus("Not connected to the response sheet yet.", true); return; }
+    try {
+      const res = await fetch(CFG.endpoint, { method: "GET" });
+      const data = await res.json();
+      const others = new Map();
+      (data.responses || []).forEach(r => {
+        if (!r || typeof r.id !== "string") return;
+        const rec = { picks: new Set((r.picks || []).map(String)), label: String(r.name || "").slice(0, 40) };
+        if (r.id === myId) {
+          if (!dirty && !saving) { state.mine = rec.picks; if (rec.label) { state.myLabel = rec.label; $("myname").value = rec.label; } }
+        } else others.set(r.id, rec);
+      });
+      state.others = others;
+      render();
+      if (!dirty && !saving && !statusEl.classList.contains("warn")) setStatus(state.myLabel ? "Tap the times that work. Picks save automatically." : "Add your name, then tap the times that work.");
+    } catch (e) {
+      setStatus("Couldn't load everyone's picks. Check your connection and reload.", true);
+    }
+  }
+
+  let timer = null, saving = false, dirty = false;
+  function scheduleSave() {
+    if (!CFG.endpoint) { setStatus("Not connected to the response sheet yet.", true); return; }
+    if (!state.myLabel) { setStatus("Add your name first so we know whose picks these are.", true); return; }
+    dirty = true; setStatus("Saving…");
+    clearTimeout(timer); timer = setTimeout(flush, 800);
+  }
+  async function flush() {
+    if (saving || !dirty) return;
+    saving = true; dirty = false;
+    try {
+      const res = await fetch(CFG.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ id: myId, name: state.myLabel, picks: Array.from(state.mine).sort() })
+      });
+      const data = await res.json().catch(() => ({ ok: true }));
+      if (data.ok === false) throw new Error(data.error || "save failed");
+      if (!dirty) setStatus("Saved. Thank you!");
+    } catch (e) {
+      setStatus("Couldn't save just now. Tap again in a moment.", true);
+    } finally { saving = false; if (dirty) flush(); }
+  }
+
+  $("options").addEventListener("click", e => {
+    const b = e.target.closest(".opt"); if (!b) return;
+    const id = b.dataset.id;
+    state.mine.has(id) ? state.mine.delete(id) : state.mine.add(id);
+    render(); scheduleSave();
+  });
+  $("myname").value = state.myLabel;
+  $("myname").addEventListener("input", e => {
+    state.myLabel = e.target.value.trim(); store.set("picker-name", state.myLabel);
+    statusEl.classList.remove("warn");
+    render(); if (state.mine.size || state.myLabel) scheduleSave();
+  });
+
+  render();
+  load();
+  setInterval(() => { if (!document.hidden && !dirty && !saving) load(); }, 30000);
+})();
+</script>
+</body>
+</html>
