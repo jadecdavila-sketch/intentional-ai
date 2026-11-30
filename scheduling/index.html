@@ -236,6 +236,7 @@ input[type="text"] { font: inherit; font-size: 1rem; color: var(--ink); backgrou
       const others = new Map();
       (data.responses || []).forEach(r => {
         if (!r || typeof r.id !== "string") return;
+        if (!(r.picks || []).length && !String(r.name || "").trim()) return;
         const rec = { picks: new Set((r.picks || []).map(String)), label: String(r.name || "").slice(0, 40) };
         if (r.id === myId) {
           if (!dirty && !saving) { state.mine = rec.picks; if (rec.label) { state.myLabel = rec.label; $("myname").value = rec.label; } }
