@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Questions for Amanda</title>
 <meta name="robots" content="noindex">
-<meta name="x-search" content="A conversation guide of questions for a discovery session on how AI should be used in schools, grouped into seven themes. Readers can open an answer box under any question and type or dictate the answer, show only the priority questions, and jot notes. It opens with a deep teal band and a constellation drawing where each star is a theme and the priority themes glow coral. Also known as an interview guide, question bank or meeting prep sheet.">
+<meta name="x-search" content="A conversation guide of questions for a discovery session on how AI should be used in schools, grouped into seven themes. Readers can open an answer box under any question and type or dictate the answer, and jot notes. It opens with a deep teal band and a constellation drawing where each star is a theme and the priority themes glow coral. Also known as an interview guide, question bank or meeting prep sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,7 +134,7 @@ footer{background:var(--teal);color:#cfe1df;font-size:14.5px}
 <nav class="band" style="padding-block:0">
   <div class="wrap bar">
     <div class="scroll" id="links"></div>
-    <span class="sync" id="sync" aria-live="polite"></span><label class="toggle"><input type="checkbox" id="only"> Priority questions only</label>
+    <span class="sync" id="sync" aria-live="polite"></span>
   </div>
 </nav>
 
@@ -235,7 +235,6 @@ main.addEventListener('submit',e=>{const f=e.target.closest('.addf');if(!f)retur
 main.addEventListener('click',e=>{const x=e.target.closest('.x');if(x){e.preventDefault();const k=x.dataset.k,sid=(st.question[k]||{}).s;save('question',k,'');st.question[k]=null;if(sid)drawMine(sid);paint();return}
  const a=e.target.closest('.ab');if(a){e.preventDefault();const p=$('ans-'+a.dataset.k);p.hidden=!p.hidden;a.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.querySelector('textarea').focus();return}
  const m=e.target.closest('.mic');if(m){e.preventDefault();if(m.classList.contains('on'))stopMic();else startMic(m.dataset.k)}});
-const only=$('only');only.addEventListener('change',()=>document.body.classList.toggle('only',only.checked));
 // ---------- mic (browser speech recognition: Chrome, Edge, Safari) ----------
 let cur=null,rec=null;
 const setOn=on=>{document.querySelectorAll('.mic').forEach(b=>{const me=on&&b.dataset.k===cur;b.classList.toggle('on',me);b.querySelector('span').textContent=me?'Stop':'Speak'})};
