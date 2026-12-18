@@ -15,6 +15,11 @@ function sheet_() {
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
+  } else if (String(sh.getRange(1, 2).getValue()) !== 'Kind') {
+    // An earlier version could write over the header row; put the header back above it.
+    sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, 4).setValues([HEADERS]);
+    sh.setFrozenRows(1);
   }
   return sh;
 }
@@ -52,8 +57,7 @@ function doPost(e) {
         sh.getRange(idx + 2, 1, 1, 4).setNumberFormat('@').setValues([row]);
         sh.getRange(idx + 2, 1).setNumberFormat('yyyy-mm-dd hh:mm');
       } else {
-        sh.appendRow(['', '', '', '']);
-        const r = sh.getLastRow();
+        const r = sh.getLastRow() + 1;
         sh.getRange(r, 1, 1, 4).setNumberFormat('@').setValues([row]);
         sh.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm');
         ids.push(kind + '|' + key);
