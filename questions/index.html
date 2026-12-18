@@ -37,7 +37,7 @@ header{background:var(--teal);color:#f4f8f7;position:relative}
 .steps h3{font-size:16px;color:#fff;margin-bottom:4px}
 .steps p{margin:0;font-size:14.5px;color:#b9d2d0}
 .steps li.outs{border:0;padding:0 0 0 20px;align-self:center}.outs ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;position:relative}.steps .del{border-color:var(--salmon);border-style:dashed;padding:10px 14px}.steps .del::before{content:"";position:absolute;left:-17px;top:50%;width:14px;border-top:1.5px solid var(--salmon)}.steps .del::after{content:"";position:absolute;left:-18px;top:-11px;bottom:-11px;border-left:1.5px solid var(--salmon)}.steps .del:first-child::after{top:50%}.steps .del:last-child::after{bottom:50%}.steps li.go{align-self:center}.steps .map{background:var(--coral);border-color:var(--coral)}.steps .map p{color:#fff3ee}
-.flowline{margin:16px 0 0;color:#cfe1df;max-width:70ch}
+.flowtitle{font:600 13px/1 Sora,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--salmon);margin:0 0 16px}.flowline{margin:16px 0 0;color:#cfe1df;max-width:70ch}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}
 .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 0}
@@ -118,6 +118,7 @@ footer{background:var(--teal);color:#cfe1df;font-size:14.5px}
 
 <div class="band flow">
   <div class="wrap">
+    <h2 class="flowtitle">Mini roadmap</h2>
     <ol class="steps">
       <li class="go"><h3>Our questions</h3><p>Plus the intuitions and strong views behind them</p></li>
       <li class="go"><h3>Amanda's research</h3><p>What the evidence shows, and where she has a baked view</p></li>
