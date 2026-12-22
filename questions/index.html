@@ -203,12 +203,15 @@ try{const c=JSON.parse(localStorage.getItem('qs-cache')||'null');if(c)for(const 
 const cache=()=>{try{localStorage.setItem('qs-cache',JSON.stringify(st))}catch(e){}};
 const syncEl=$('sync');const status=(t,warn)=>{syncEl.textContent=t;syncEl.classList.toggle('warn',!!warn)};
 // ---------- talking to the Google Sheet ----------
-const pending=new Map();let timer=null,saving=false;
-const save=(kind,key,value,wait)=>{st[kind][key]=value;cache();if(!CFG.endpoint){status('Not connected to the sheet yet',true);return}pending.set(kind+'|'+key,{kind,key,value});status('Saving…');clearTimeout(timer);timer=setTimeout(flush,wait?900:50)};
-async function flush(){if(saving||!pending.size)return;saving=true;const items=[...pending.values()];pending.clear();
- try{const res=await fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({items:items.map(i=>({kind:i.kind,key:i.key,value:typeof i.value==='string'?i.value:JSON.stringify(i.value)}))})});const d=await res.json().catch(()=>({ok:true}));if(d.ok===false)throw new Error(d.error);if(!pending.size)status('Saved')}
- catch(e){items.forEach(i=>{const k=i.kind+'|'+i.key;if(!pending.has(k))pending.set(k,i)});status('Couldn\u2019t save. Retrying…',true);setTimeout(flush,5000)}
- finally{saving=false;if(pending.size)flush()}}
+const pending=new Map();let timer=null,saving=false,inflight=[];
+// unsent changes are also kept in this browser, so a reload while offline doesn't lose them
+const keepPending=()=>{try{const all=[...inflight,...pending.values()];if(all.length)localStorage.setItem('qs-pending',JSON.stringify(all));else localStorage.removeItem('qs-pending')}catch(e){}};
+try{(JSON.parse(localStorage.getItem('qs-pending')||'[]')||[]).forEach(i=>{if(i&&i.kind in st&&i.key)pending.set(i.kind+'|'+i.key,i)})}catch(e){}
+const save=(kind,key,value,wait)=>{st[kind][key]=value;cache();if(!CFG.endpoint){status('Not connected to the sheet yet',true);return}pending.set(kind+'|'+key,{kind,key,value});keepPending();status('Saving…');clearTimeout(timer);timer=setTimeout(flush,wait?900:50)};
+async function flush(){if(saving||!pending.size)return;saving=true;let ok=false;const items=[...pending.values()];pending.clear();inflight=items;
+ try{const res=await fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({items:items.map(i=>({kind:i.kind,key:i.key,value:typeof i.value==='string'?i.value:JSON.stringify(i.value)}))})});const d=await res.json().catch(()=>({ok:true}));if(d.ok===false)throw new Error(d.error);ok=true;inflight=[];keepPending();if(!pending.size)status('Saved')}
+ catch(e){items.forEach(i=>{const k=i.kind+'|'+i.key;if(!pending.has(k))pending.set(k,i)});inflight=[];keepPending();status('Couldn\u2019t save. Retrying…',true);setTimeout(flush,5000)}
+ finally{saving=false;if(ok&&pending.size)flush()}}
 async function load(){if(!CFG.endpoint){status('Not connected to the sheet yet',true);return}
  try{const res=await fetch(CFG.endpoint);const d=await res.json();const got={asked:{},answer:{},question:{},note:{}};
   (d.items||[]).forEach(r=>{if(!r||!(r.kind in got))return;const k=String(r.key);let v=r.value;
@@ -275,7 +278,8 @@ const startMic=k=>{if(rec){live('');stopMic()}cur=k;if(!SR)return;rec=new SR();r
  rec.onend=()=>{live('');setOn(false);rec=null};rec.onerror=ev=>{live(ev.error==='not-allowed'?'Microphone not allowed. You can still type.':'')};
  try{rec.start();setOn(true)}catch(e){}};
 addEventListener('claude:export',e=>e.detail.setRows('#qs',data.flatMap(s=>s.q.map((q,i)=>({Theme:s.h,Question:q[0]+(q[2]?' '+q[2]:''),Priority:q[1]?'Yes':'',Answers:(answersFor()[s.id+'-'+i]||[]).map(a=>(a.n?a.n+': ':'')+a.t).join('\n')})))));
-paint();load();
+paint();load();if(pending.size){status('Sending answers saved earlier…');flush()}
+addEventListener('online',()=>{if(pending.size)flush();else load()});
 setInterval(()=>{if(!document.hidden&&!pending.size&&!saving)load()},15000);
 addEventListener('focus',()=>{if(!pending.size)load()});
 addEventListener('pagehide',()=>{if(pending.size&&CFG.endpoint&&navigator.sendBeacon){const items=[...pending.values()].map(i=>({kind:i.kind,key:i.key,value:typeof i.value==='string'?i.value:JSON.stringify(i.value)}));navigator.sendBeacon(CFG.endpoint,new Blob([JSON.stringify({items})],{type:'text/plain'}))}});
